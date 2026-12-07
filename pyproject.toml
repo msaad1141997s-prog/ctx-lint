@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ctx-lint"
+version = "0.1.0"
+description = "Linter and token-budget auditor for AI agent instruction files (CLAUDE.md, AGENTS.md, GEMINI.md, SKILL.md)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+
+[project.scripts]
+ctx-lint = "ctx_lint.cli:main"
