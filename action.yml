@@ -1,0 +1,27 @@
+name: "ctx-lint"
+description: "Lint AI coding agent instruction files and audit token budgets"
+inputs:
+  root:
+    description: "Repository root directory to scan"
+    required: false
+    default: "."
+  max-tokens:
+    description: "Maximum token budget per instruction file"
+    required: false
+    default: "4000"
+  format:
+    description: "Output format (text or json)"
+    required: false
+    default: "text"
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Run ctx-lint
+      shell: bash
+      run: python -m ctx_lint --root "${{ inputs.root }}" --max-tokens "${{ inputs.max-tokens }}" --format "${{ inputs.format }}"
+      env:
+        PYTHONPATH: ${{ github.action_path }}

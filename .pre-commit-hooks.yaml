@@ -1,0 +1,7 @@
+- id: ctx-lint
+  name: ctx-lint
+  description: Lint AI coding agent instruction files and audit token budgets
+  entry: ctx-lint
+  language: python
+  types: [markdown, text]
+  pass_filenames: false
