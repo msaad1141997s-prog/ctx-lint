@@ -12,3 +12,6 @@ license = { text = "MIT" }
 
 [project.scripts]
 ctx-lint = "ctx_lint.cli:main"
+
+[tool.setuptools]
+packages = ["ctx_lint"]
