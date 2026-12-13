@@ -1,26 +1,30 @@
 # ctx-lint
 
-A fast, zero-dependency CLI tool to lint, audit token budgets, and catch dead file references across AI coding agent instruction files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, `.cursor/rules/*.mdc`, `.claude/rules/*.md`, `.github/copilot-instructions.md`, and `SKILL.md`).
+A fast, zero-dependency Python 3.9+ CLI tool to lint, audit token budgets, detect secrets, and catch dead references across AI coding agent instruction files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `CODEX.md`, `WINDSURF.md`, `.cursorrules`, `.windsurfrules`, `.clinerules`, `.cursor/rules/*.mdc`, `.claude/rules/*.md`, `.github/copilot-instructions.md`, and `SKILL.md`).
 
-## Why `ctx-lint`?
-Modern repositories accumulate instruction files for Claude Code, Gemini, Cursor, and Codex. Over time, these files silently burn 15k–30k tokens upfront and reference deleted scripts or renamed paths. `ctx-lint` catches broken references and token bloat in milliseconds.
-
-## Features
-- **Auto-Discovery:** Finds `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, `.cursor/rules/*.mdc`, `.claude/rules/*.md`, `.github/copilot-instructions.md`, and nested `SKILL.md` files.
-- **Token Budget Audit (`--max-tokens`):** Estimates per-file and total token footprint (plus `% of 200k window`) and flags bloated instruction files.
-- **Smart Dead Reference Check:** Verifies backticked relative file paths with line numbers while ignoring fenced code blocks, Git branch names (`origin/main`, `feature/...`), MIME types, URLs, and placeholders.
-- **CI/CD Ready:** Supports `--format json`, `--format github` (inline PR annotations), `.pre-commit-hooks.yaml`, and a composite GitHub Action (`action.yml`).
+## Features (`v0.3.0`)
+- **Recursive `@import` Resolution:** Follows Claude Code `@path/to/file.md` imports, detects missing targets & cycles, and calculates true effective token budgets.
+- **Cross-File Drift & Duplicate Detection:** Flags conflicting package managers (`pnpm` vs `npm`, `uv` vs `pip`) and duplicated instruction blocks across files.
+- **Secret Leak Audit:** Flags hardcoded API keys/tokens (`sk-`, `ghp_`, `AIza`, JWTs) even inside fenced code blocks.
+- **Smart Dead-Path & Glob Checking:** Validates backticked paths, globs (`tests/*.py`), and Markdown links (`[guide](docs/guide.md)`) with exact line numbers while ignoring fenced code blocks, Git branch names (`origin/main`, `feature/...`), URLs, and MIME types.
+- **YAML Frontmatter Validation:** Checks `SKILL.md` and `.cursor/rules/*.mdc` frontmatter structure.
+- **Config & Ignore Support:** Supports `.ctx-lint.toml` (`--init` to generate), repeatable `--ignore`, `--strict`, and `--version`.
+- **CI/CD & Security Outputs:** `--format text`, `--format json`, `--format github` (PR annotations), and `--format sarif` (GitHub Code Scanning), plus `.pre-commit-hooks.yaml` and composite `action.yml`.
 
 ## Quick Start
 
 ```bash
-# Install from PyPI (or run directly with uvx)
 pip install ctx-lint
+
+# Run audit
 ctx-lint --root .
 
-# Output formats
-ctx-lint --root . --format json
-ctx-lint --root . --format github
+# Generate .ctx-lint.toml
+ctx-lint --init
+
+# Strict CI & SARIF / GitHub outputs
+ctx-lint --root . --strict --format github
+ctx-lint --root . --format sarif > ctx-lint.sarif
 ```
 
 ## License
